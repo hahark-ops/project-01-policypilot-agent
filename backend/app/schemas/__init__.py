@@ -1,1 +1,1 @@
-# Schema package.
+"""Shared schema package."""

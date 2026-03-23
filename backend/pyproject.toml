@@ -1,15 +1,14 @@
 [project]
-name = "document-ai-workbench-api"
+name = "policypilot-api"
 version = "0.1.0"
-description = "FastAPI backend for the multimodal document AI workbench."
+description = "FastAPI backend for the local-first PolicyPilot workplace policy agent."
 readme = "../README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.11"
 dependencies = [
   "fastapi",
+  "openai",
   "pydantic",
-  "pydantic-settings",
-  "pymupdf",
-  "python-multipart",
+  "pyyaml",
   "uvicorn[standard]",
 ]
 

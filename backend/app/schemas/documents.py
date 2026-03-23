@@ -1,40 +1,20 @@
-from pydantic import BaseModel, Field
+from __future__ import annotations
+
+from pydantic import BaseModel
 
 
-class PageSummary(BaseModel):
-    page_number: int
-    char_count: int
-    text_preview: str
-
-
-class UploadResponse(BaseModel):
+class DocumentSummary(BaseModel):
     document_id: str
-    filename: str
-    status: str
-    page_count: int
-    chunk_count: int = 0
-    pages: list[PageSummary]
+    title: str
+    category: str
+    version: str
+    effective_date: str | None = None
+    source_path: str
+    source_format: str
+    chunk_count: int
+    imported_at: str
 
 
-class PageDetail(BaseModel):
-    page_number: int
-    char_count: int
-    text: str
-
-
-class DocumentDetail(BaseModel):
-    document_id: str
-    filename: str
-    status: str
-    page_count: int
-    chunk_count: int = 0
-    pages: list[PageDetail]
-
-
-class APIErrorDetail(BaseModel):
-    code: str
-    message: str
-
-
-class APIErrorResponse(BaseModel):
-    error: APIErrorDetail = Field(...)
+class DocumentsListResponse(BaseModel):
+    total: int
+    documents: list[DocumentSummary]

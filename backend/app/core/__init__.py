@@ -1,1 +1,1 @@
-# Core package.
+"""Core backend helpers."""

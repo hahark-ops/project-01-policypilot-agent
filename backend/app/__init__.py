@@ -1,1 +1,1 @@
-# Backend application package.
+"""PolicyPilot backend package."""

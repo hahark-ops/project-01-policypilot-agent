@@ -1,38 +1,89 @@
+from __future__ import annotations
+
 from pydantic import BaseModel, Field
+
+from app.core.answer_modes import AnswerMode, ConfiguredAnswerMode, DecisionMode
+from app.schemas.questions import DecisionSources
 
 
 class EvaluationRunRequest(BaseModel):
-    document_id: str = Field(..., min_length=1)
-    suite_id: str = "nc_dac_sample_contract_v1"
-    top_k: int = Field(default=3, ge=1, le=10)
-    max_citations: int = Field(default=2, ge=1, le=5)
-
-
-class EvaluationMetrics(BaseModel):
-    question_count: int
-    retrieval_hit_rate: float
-    citation_hit_rate: float
-    answer_keyword_hit_rate: float
-    overall_pass_rate: float
+    suite_id: str | None = None
+    requested_decision_mode: DecisionMode | None = None
 
 
 class EvaluationCaseResult(BaseModel):
-    question_id: str
+    case_id: str
     question: str
-    expected_page: int
-    expected_keywords: list[str]
+    passed: bool
+    answer_status: str
+    confidence: str
+    answer_mode: AnswerMode = "deterministic"
+    llm_provider: str = "none"
+    decision_sources: DecisionSources = Field(
+        default_factory=lambda: DecisionSources(
+            answer="deterministic",
+            extraction="deterministic",
+            routing="deterministic",
+            proposal="deterministic",
+        )
+    )
+    degraded_from_llm: bool = False
+    fallback_reason: str | None = None
+    expected_tool: str
+    actual_tool: str
+    expected_documents: list[str]
+    actual_documents: list[str]
     retrieval_hit: bool
     citation_hit: bool
-    answer_keyword_hit: bool
-    passed: bool
-    answer_text: str
-    top_result_pages: list[int]
-    citation_pages: list[int]
+    answer_fact_hits: list[str]
+    missing_answer_facts: list[str]
+    payload_assertions_passed: bool
+    payload_assertion_failures: list[str]
 
 
-class EvaluationRunResponse(BaseModel):
+class EvaluationSummary(BaseModel):
+    total_cases: int
+    passed_cases: int
+    failed_cases: int
+    retrieval_hit_rate: float
+    citation_hit_rate: float
+    tool_match_rate: float
+    answer_fact_rate: float
+
+
+class EvaluationCorpusSnapshot(BaseModel):
+    document_count: int
+    chunk_count: int
+
+
+class EvaluationMetadata(BaseModel):
+    duration_ms: int
+    requested_answer_mode: ConfiguredAnswerMode
+    requested_decision_mode: DecisionMode = "deterministic"
+    failed_case_ids: list[str]
+    answer_status_counts: dict[str, int]
+    answer_mode_counts: dict[AnswerMode, int]
+    provider_counts: dict[str, int] = Field(default_factory=dict)
+    decision_source_counts: dict[str, dict[str, int]] = Field(default_factory=dict)
+    degraded_run_count: int = 0
+    actual_tool_counts: dict[str, int]
+    corpus_snapshot: EvaluationCorpusSnapshot
+
+
+class EvaluationRunSummary(BaseModel):
+    evaluation_id: str
     suite_id: str
-    suite_name: str
-    document_id: str
-    metrics: EvaluationMetrics
+    description: str
+    generated_at: str
+    artifact_path: str
+    summary: EvaluationSummary
+    metadata: EvaluationMetadata
+
+
+class EvaluationRunsResponse(BaseModel):
+    total: int
+    runs: list[EvaluationRunSummary]
+
+
+class EvaluationRunResponse(EvaluationRunSummary):
     cases: list[EvaluationCaseResult]

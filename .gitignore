@@ -8,6 +8,8 @@
 
 node_modules/
 .next/
+frontend/.next.stale-*/
+frontend/tsconfig.tsbuildinfo
 dist/
 build/
 coverage/
@@ -20,8 +22,9 @@ __pycache__/
 venv/
 *.py[cod]
 
-storage/uploads/
-storage/parsed/
-storage/chunks/
-
+storage/
+artifacts/
 *.log
+
+generated/qa/
+generated-policypilot-*.png

@@ -1,0 +1,86 @@
+{
+  "suite_id": "policypilot_eval_v1",
+  "description": "Initial benchmark questions for the PolicyPilot seed corpus.",
+  "cases": [
+    {
+      "case_id": "remote_days_limit",
+      "question": "How many remote days can I use each week?",
+      "expected_documents": ["remote-work-policy"],
+      "expected_answer_facts": [
+        "up to two days per week",
+        "manager approval"
+      ],
+      "expected_tool": "none"
+    },
+    {
+      "case_id": "lost_laptop",
+      "question": "I lost my company laptop at the airport. What should I do next?",
+      "expected_documents": ["lost-device-incident-policy", "it-helpdesk-request-policy"],
+      "expected_answer_facts": [
+        "report within one hour",
+        "create a helpdesk ticket"
+      ],
+      "expected_tool": "create_helpdesk_ticket",
+      "expected_payload_assertions": {
+        "category": "Security Incident",
+        "priority": "High"
+      }
+    },
+    {
+      "case_id": "home_office_reimbursement",
+      "question": "What is the reimbursement limit for home office equipment?",
+      "expected_documents": ["expense-reimbursement-policy"],
+      "expected_answer_facts": [
+        "300 USD per calendar year"
+      ],
+      "expected_tool": "draft_email",
+      "expected_payload_assertions": {
+        "recipient": "finance-ops@policypilot.example"
+      }
+    },
+    {
+      "case_id": "planned_leave_calendar",
+      "question": "I have approved PTO next week. What should I update?",
+      "expected_documents": ["leave-and-pto-policy"],
+      "expected_answer_facts": [
+        "add to the team calendar"
+      ],
+      "expected_tool": "create_calendar_event"
+    },
+    {
+      "case_id": "planned_leave_calendar_specifics",
+      "question": "My approved PTO on 2026-04-03 from 1 pm to 3 pm should be added to the team calendar with alex.kim.",
+      "expected_documents": ["leave-and-pto-policy"],
+      "expected_answer_facts": [
+        "add to the team calendar"
+      ],
+      "expected_tool": "create_calendar_event",
+      "expected_payload_assertions": {
+        "title": "Approved PTO - 2026-04-03",
+        "date": "2026-04-03",
+        "time_range": "13:00-15:00",
+        "attendees": ["alex.kim"]
+      }
+    },
+    {
+      "case_id": "remote_work_checklist",
+      "question": "Can you give me a checklist for preparing my remote work day?",
+      "expected_documents": ["remote-work-policy"],
+      "expected_answer_facts": [
+        "record planned remote days",
+        "company-issued devices"
+      ],
+      "expected_tool": "create_checklist",
+      "expected_payload_assertions": {
+        "title": "Remote work day checklist"
+      }
+    },
+    {
+      "case_id": "unsupported_stock_grant",
+      "question": "What is the company stock grant refresh schedule?",
+      "expected_documents": [],
+      "expected_answer_facts": [],
+      "expected_tool": "none"
+    }
+  ]
+}
